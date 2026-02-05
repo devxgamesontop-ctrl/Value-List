@@ -1,101 +1,73 @@
-const valueData = [
-  { name: "Huge Ascended Dragon", category: "Pet", rarity: "Secret", demand: "High", value: 1350000000 },
-  { name: "Titanic Galaxy Cat", category: "Pet", rarity: "Exclusive", demand: "High", value: 4200000000 },
-  { name: "Rainbow Ascended Griffin", category: "Pet", rarity: "Mythical", demand: "Medium", value: 148000000 },
-  { name: "Void Emperor Egg", category: "Egg", rarity: "Limited", demand: "High", value: 560000000 },
-  { name: "Arcane Boost Enchant V", category: "Enchant", rarity: "Rare", demand: "Medium", value: 8200000 },
-  { name: "Super Lucky Potion", category: "Item", rarity: "Rare", demand: "Medium", value: 1900000 },
-  { name: "Golden Ascended Phoenix", category: "Pet", rarity: "Legendary", demand: "Medium", value: 91000000 },
-  { name: "Orb of Infinity", category: "Item", rarity: "Mythical", demand: "Low", value: 33000000 },
-  { name: "Crystal Hatch Egg", category: "Egg", rarity: "Event", demand: "High", value: 110000000 },
-  { name: "Treasure Hunter Enchant VIII", category: "Enchant", rarity: "Epic", demand: "Low", value: 6500000 }
+const entries = [
+  { name: "Huge Ascended Dragon", category: "Pet", rarity: "Secret", value: 1350000000, demand: "High", image: "https://api.dicebear.com/8.x/bottts/png?seed=HugeDragon" },
+  { name: "Titanic Galaxy Cat", category: "Pet", rarity: "Exclusive", value: 4200000000, demand: "High", image: "https://api.dicebear.com/8.x/bottts/png?seed=GalaxyCat" },
+  { name: "Rainbow Griffin", category: "Pet", rarity: "Mythical", value: 148000000, demand: "Medium", image: "https://api.dicebear.com/8.x/bottts/png?seed=RainbowGriffin" },
+  { name: "Void Emperor Egg", category: "Egg", rarity: "Limited", value: 560000000, demand: "High", image: "https://api.dicebear.com/8.x/shapes/png?seed=VoidEgg" },
+  { name: "Super Lucky Potion", category: "Item", rarity: "Rare", value: 1900000, demand: "Medium", image: "https://api.dicebear.com/8.x/shapes/png?seed=LuckyPotion" },
+  { name: "Treasure Hunter VIII", category: "Enchant", rarity: "Epic", value: 6500000, demand: "Low", image: "https://api.dicebear.com/8.x/shapes/png?seed=TreasureEnchant" }
 ];
 
-const tableBody = document.getElementById("value-table");
-const searchInput = document.getElementById("search");
-const categorySelect = document.getElementById("category");
-const sortSelect = document.getElementById("sort");
-const emptyState = document.getElementById("empty-state");
-const totalListings = document.getElementById("total-listings");
-const highestValue = document.getElementById("highest-value");
-const averageValue = document.getElementById("average-value");
+const grid = document.getElementById("grid");
+const search = document.getElementById("search");
+const chips = document.getElementById("chips");
+const empty = document.getElementById("empty");
 
-const formatGems = (num) => `${num.toLocaleString()} 💎`;
+let activeCategory = "all";
 
-const demandClass = (demand) => {
-  switch (demand) {
-    case "High":
-      return "high";
-    case "Medium":
-      return "medium";
-    default:
-      return "low";
-  }
-};
+const gems = (n) => `${n.toLocaleString()} 💎`;
 
-function applyFilters() {
-  const searchTerm = searchInput.value.trim().toLowerCase();
-  const category = categorySelect.value;
-  const sortBy = sortSelect.value;
+function card(entry) {
+  const el = document.createElement("article");
+  el.className = "card";
+  el.innerHTML = `
+    <img src="${entry.image}" alt="${entry.name}" loading="lazy" />
+    <div class="card-body">
+      <strong>${entry.name}</strong>
+      <div class="meta">${entry.category} • ${entry.rarity} • ${entry.demand} demand</div>
+      <div class="value">${gems(entry.value)}</div>
+      <button class="toggle">Show details</button>
+      <p class="details" hidden>Tip: High demand pets/items usually trade faster.</p>
+    </div>
+  `;
 
-  let rows = valueData.filter((entry) => {
-    const matchesSearch = entry.name.toLowerCase().includes(searchTerm);
-    const matchesCategory = category === "all" || entry.category === category;
-    return matchesSearch && matchesCategory;
+  const btn = el.querySelector(".toggle");
+  const details = el.querySelector(".details");
+
+  btn.addEventListener("click", () => {
+    details.hidden = !details.hidden;
+    btn.textContent = details.hidden ? "Show details" : "Hide details";
   });
 
-  rows.sort((a, b) => {
-    if (sortBy === "value-desc") return b.value - a.value;
-    if (sortBy === "value-asc") return a.value - b.value;
-    return a.name.localeCompare(b.name);
+  return el;
+}
+
+function render() {
+  const query = search.value.trim().toLowerCase();
+
+  const filtered = entries.filter((e) => {
+    const matchesCategory = activeCategory === "all" || e.category === activeCategory;
+    const matchesQuery = e.name.toLowerCase().includes(query);
+    return matchesCategory && matchesQuery;
   });
 
-  renderTable(rows);
-  renderStats(rows);
+  grid.innerHTML = "";
+
+  filtered.forEach((e) => grid.appendChild(card(e)));
+  empty.hidden = filtered.length > 0;
 }
 
-function renderTable(rows) {
-  tableBody.innerHTML = "";
+chips.addEventListener("click", (event) => {
+  const btn = event.target.closest(".chip");
+  if (!btn) return;
 
-  if (rows.length === 0) {
-    emptyState.hidden = false;
-    return;
-  }
+  activeCategory = btn.dataset.category;
 
-  emptyState.hidden = true;
+  document.querySelectorAll(".chip").forEach((chip) => chip.classList.remove("active"));
+  btn.classList.add("active");
 
-  rows.forEach((entry) => {
-    const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td>${entry.name}</td>
-      <td>${entry.category}</td>
-      <td>${entry.rarity}</td>
-      <td><span class="badge ${demandClass(entry.demand)}">${entry.demand}</span></td>
-      <td>${formatGems(entry.value)}</td>
-    `;
-    tableBody.appendChild(tr);
-  });
-}
-
-function renderStats(rows) {
-  totalListings.textContent = rows.length;
-
-  if (rows.length === 0) {
-    highestValue.textContent = "-";
-    averageValue.textContent = "-";
-    return;
-  }
-
-  const highest = Math.max(...rows.map((entry) => entry.value));
-  const avg = rows.reduce((sum, entry) => sum + entry.value, 0) / rows.length;
-
-  highestValue.textContent = formatGems(highest);
-  averageValue.textContent = formatGems(Math.round(avg));
-}
-
-[searchInput, categorySelect, sortSelect].forEach((el) => {
-  el.addEventListener("input", applyFilters);
-  el.addEventListener("change", applyFilters);
+  render();
 });
 
-applyFilters();
+search.addEventListener("input", render);
+
+render();
