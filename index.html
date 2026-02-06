@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PSX: Ascended Values</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="top">
+        <h1>PSX: Ascended Values</h1>
+        <p>Simple, clean value list for pets and items.</p>
+      </header>
+
+      <section class="controls">
+        <input id="search" type="search" placeholder="Search pets/items..." />
+        <div class="chips" id="chips">
+          <button class="chip active" data-category="all">All</button>
+          <button class="chip" data-category="Pet">Pets</button>
+          <button class="chip" data-category="Egg">Eggs</button>
+          <button class="chip" data-category="Item">Items</button>
+          <button class="chip" data-category="Enchant">Enchants</button>
+        </div>
+      </section>
+
+      <section id="grid" class="grid"></section>
+      <p id="empty" class="empty" hidden>No matches found.</p>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
